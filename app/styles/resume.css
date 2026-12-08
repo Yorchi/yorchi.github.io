@@ -1,0 +1,103 @@
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html:has(.resume-document),
+  html:has(.resume-document) body {
+    background: #fff;
+    color: #171923;
+    color-scheme: light;
+    transition: none;
+  }
+
+  [data-site-shell]:has(.resume-document) {
+    display: block;
+    min-height: 0;
+  }
+
+  [data-site-shell]:has(.resume-document) > :not(main),
+  .resume-actions {
+    display: none;
+  }
+
+  #main-content:has(.resume-document) > div {
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume-document {
+    max-width: none;
+    padding: 0;
+    font:
+      11pt/1.35 system-ui,
+      sans-serif;
+  }
+
+  .resume-document * {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    transition: none;
+  }
+
+  .resume-document h1,
+  .resume-document h2,
+  .resume-document h3 {
+    break-after: avoid;
+  }
+
+  .resume-document h1 {
+    font-size: 22pt;
+  }
+  .resume-document h2 {
+    font-size: 15pt;
+  }
+  .resume-document h3 {
+    font-size: 12pt;
+  }
+
+  .resume-document > .resume-section {
+    margin-block: 12pt 0;
+  }
+
+  .resume-contact {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .resume-contact li {
+    display: inline;
+    margin-inline-end: 10pt;
+  }
+
+  .resume-document .experience-timeline > li {
+    display: block;
+    break-inside: avoid;
+    padding-block: 6pt;
+  }
+
+  .resume-document .experience-timeline > li > p {
+    font-family: inherit;
+  }
+
+  .resume-document .experience-timeline ul {
+    margin-block-start: 3pt;
+  }
+
+  .resume-skills > div {
+    display: block;
+    break-inside: avoid;
+  }
+
+  .resume-skills dt,
+  .resume-skills dd {
+    display: inline;
+  }
+
+  .resume-skills dt::after {
+    content: " — ";
+  }
+}

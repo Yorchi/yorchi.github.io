@@ -1,0 +1,43 @@
+---
+slug: alphora-signals-mcp-integration
+title: A read-only MCP integration for Alphora Signals
+summary: How Alphora Signals exposes account-scoped monitoring summaries to supported clients while keeping operational controls in the product.
+status: published
+publishedAt: "2026-12-03"
+socialImage:
+  src: /media/alphora-signals/social.png
+  alt: Alphora Signals title beside the public demo monitoring dashboard.
+tags:
+  - MCP
+  - Monitoring
+  - Authorization
+---
+
+## Context and constraints
+
+Alphora Signals collects monitor health, check history, and incident signals. A supported Model Context Protocol (MCP) client gives an operator another way to inspect monitoring summaries during triage. The documented integration is available to eligible beta accounts and reads from projects the connected account owns. This case study covers the integration that reads existing monitoring data. The external MCP Server Monitor is a separate architecture proposal.
+
+## Design decisions
+
+The integration exposes monitoring reads through the MCP client while Alphora Signals remains the source of monitor state. The logical request path is:
+
+1. An operator asks a supported client about a project.
+2. The client requests monitoring information through the connected integration.
+3. The integration operates within the connected account's project scope.
+4. The client receives monitoring data and can summarize it for the operator.
+
+The summary inherits the freshness of the underlying monitoring data. Asking the client about an incident does not itself run a fresh check.
+
+## Alternatives and trade-offs
+
+The product dashboard gives operators the full inspection workflow and a consistent view of monitoring data. MCP makes summaries available in a client's existing workflow, at the cost of a second surface whose responses can be abbreviated or paraphrased. A client with write tools could also change monitors or notifications, but that would require separate permissions, confirmation, and operational auditability. Read-only access keeps the integration focused on investigation.
+
+## Security considerations
+
+Project ownership is the access boundary. Being able to name a project or supply a project identifier does not confer access. Monitoring labels and summaries are external data from the client's perspective and should be treated as data even if the text resembles an instruction. Read-only access limits direct changes to the monitoring system. The information returned can still be sensitive, so clients and operators should handle it within their organization's policies.
+
+## Lessons learned
+
+A useful integration can start by answering operational questions with a small, well-defined permission surface. Keep the distinction between a recorded observation and a client's interpretation visible during incident triage.
+
+[Alphora Signals product case study](/projects/alphora-signals/)

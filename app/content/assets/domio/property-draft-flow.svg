@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 450" role="img" aria-labelledby="title desc">
+  <title id="title">Domio property draft flow</title>
+  <desc id="desc">A conversation produces a structured proposal. The CRM validates it and retains a draft. A reviewer explicitly confirms the draft before the shared creation action writes a property.</desc>
+  <rect width="540" height="450" rx="18" fill="#112820"/>
+  <g fill="#1c382d" stroke="#81b59e" stroke-width="2">
+    <rect x="40" y="28" width="460" height="72" rx="10"/>
+    <rect x="40" y="136" width="460" height="72" rx="10"/>
+    <rect x="40" y="244" width="460" height="72" rx="10"/>
+    <rect x="40" y="352" width="460" height="72" rx="10"/>
+  </g>
+  <path d="M270 105v24m-8-8 8 8 8-8m-8 92v24m-8-8 8 8 8-8m-8 92v24m-8-8 8 8 8-8" fill="none" stroke="#aee2c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#f0f9f3" font-family="system-ui, sans-serif" font-size="24" font-weight="600" text-anchor="middle">
+    <text x="270" y="72">Conversation and proposal</text>
+    <text x="270" y="180">CRM validation and draft</text>
+    <text x="270" y="288">Human review and confirmation</text>
+    <text x="270" y="396">Shared property creation action</text>
+  </g>
+</svg>

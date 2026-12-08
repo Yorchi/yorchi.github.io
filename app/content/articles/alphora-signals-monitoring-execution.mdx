@@ -1,0 +1,58 @@
+---
+slug: alphora-signals-monitoring-execution
+title: Monitoring execution and a proposed deterministic MCP monitor
+summary: How scheduled probes and incoming heartbeats share a monitoring lifecycle, and what changes when the target is an external MCP service.
+status: published
+publishedAt: "2026-12-03"
+socialImage:
+  src: /media/alphora-signals/social.png
+  alt: Alphora Signals title beside the public demo monitoring dashboard.
+tags:
+  - Monitoring
+  - Background processing
+  - Architecture proposal
+---
+
+## Context and constraints
+
+Alphora Signals needs to detect several kinds of failure. A website can be unreachable, a certificate can approach expiry while the site remains available, or a scheduled job can stop sending heartbeats. These observations have different meanings and arrive on different schedules. Reports also need to account for periods without usable observations.
+
+## Implemented design
+
+A Laravel scheduler dispatches background checks. For managed probes such as website, API, or DNS checks, the worker observes the target on its scheduled cadence. A heartbeat reverses that direction: the monitored job sends a ping, and a background sweep looks for missed heartbeats after a grace period.
+
+<figure>
+  <img
+    src="/media/alphora-signals/monitoring-flow.svg"
+    width="408"
+    height="452"
+    loading="lazy"
+    decoding="async"
+    alt="Four stages from scheduling and checking to recording results, reporting health, and sending alerts."
+  />
+  <figcaption>
+    Logical execution and reporting flow in Alphora Signals.
+  </figcaption>
+</figure>
+
+The result writer records observations and updates monitor state within a transaction. Before applying an overdue heartbeat result, it checks again for a recent ping so an observation made earlier by the sweep does not overwrite a fresh report. Availability calculations use primary check coverage. A gap stays unknown, and expiry warnings remain separate from uptime. A qualifying change can queue a notification, so detection and delivery have distinct timing and failure modes.
+
+## Alternatives and trade-offs
+
+A pull-only design cannot directly confirm that a scheduled job ran unless the job exposes that information somewhere. A push-only design depends on the target to report and cannot independently verify public reachability. Supporting both lets each monitor use an appropriate signal and adds distinct scheduling and failure semantics. Sending notifications inline could simplify the sequence, but would tie check processing to downstream delivery. Queuing separates those failure modes and introduces a delay between detection and receipt.
+
+## Architecture proposal for external MCP monitoring
+
+The approved direction is an external MCP Server Monitor with hybrid execution and deterministic evaluation. The proposed goal is to check expected protocol behavior even when the underlying HTTP endpoint is reachable. The approved material establishes that direction. The exact execution topology, runner placement, and initial check catalog remain open.
+
+One design alternative is to capture observations and apply explicit, repeatable assertions to them. For example, a check could distinguish a response that violates an expected contract from a run that produces no usable response. Another alternative is to ask a language model to judge the result. That offers flexibility when expectations are difficult to encode, while making reproduction and diagnosis harder. These are design comparisons for the proposal. The material establishes no release, coverage, or performance outcome for this monitor.
+
+## Security considerations
+
+A future monitor would cross a trust boundary when it connects to a target and reads its responses. Its design should constrain outbound access, keep authentication material out of reports, and distinguish passive checks from calls that could change target state. Treat remote responses as untrusted data and use sanitized fixtures when publishing examples.
+
+## Lessons learned
+
+Alerting decisions depend on the meaning and freshness of the underlying observation. Keeping observation, evaluation, and delivery separate makes it possible to reason about what failed and where the evidence ends.
+
+[Alphora Signals product case study](/projects/alphora-signals/) · [Alphora Signals monitoring overview](https://alphorasignals.com/)

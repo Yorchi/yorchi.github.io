@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@source not "../content";
+
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    format("woff2");
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-ink;
+  }
+
+  :where(code, kbd, pre, samp) {
+    @apply font-mono;
+  }
+
+  :where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: var(--border-focus) solid var(--ds-focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (forced-colors: active) {
+    :where(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+      outline-color: Highlight;
+    }
+
+    :where([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+      text-decoration: underline;
+    }
+  }
+}
+
+@utility control-transition {
+  transition-property:
+    background-color, border-color, color, text-decoration-color;
+  transition-duration: var(--motion-button);
+  transition-timing-function: var(--motion-enter-ease);
+}
+
+@utility card-transition {
+  transition-property: background-color, border-color;
+  transition-duration: var(--motion-card);
+  transition-timing-function: var(--motion-enter-ease);
+}
+
+@utility theme-transition {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--motion-theme);
+  transition-timing-function: var(--motion-enter-ease);
+}
+
+html:not([data-shell-js]) :is(.shell-theme, .shell-menu-toggle) {
+  display: none;
+}
+
+@layer components {
+  @media (width < theme(--breakpoint-desktop)) {
+    html[data-shell-js] .site-navigation[data-open="false"] {
+      display: none;
+    }
+  }
+
+  .site-skip-link:not(:focus) {
+    @apply sr-only;
+  }
+}
+
+@layer components {
+  .content-body {
+    @apply space-y-4 wrap-anywhere;
+  }
+
+  .content-body :is(h2, h3) {
+    @apply mt-8;
+  }
+
+  .content-body h2 {
+    @apply text-h2;
+  }
+
+  .content-body h3 {
+    @apply text-h3;
+  }
+
+  .content-body a {
+    @apply text-accent underline;
+  }
+
+  .content-body ul {
+    @apply list-disc ps-6;
+  }
+
+  .content-body ol {
+    @apply list-decimal ps-6;
+  }
+
+  .content-body pre {
+    @apply max-w-full overflow-x-auto rounded-card border border-line-subtle bg-surface-raised p-4 font-mono text-small leading-relaxed whitespace-pre;
+  }
+
+  .content-body :not(pre) > code {
+    @apply rounded-badge bg-surface-raised px-1 font-mono text-small;
+  }
+
+  .content-body img {
+    @apply h-auto max-w-full;
+  }
+
+  .content-body figcaption {
+    @apply mt-2 text-small text-ink-muted;
+  }
+}

@@ -1,0 +1,83 @@
+---
+slug: domio
+title: Domio
+summary: An organization-scoped CRM for property operations, geographic data, and reviewable AI-assisted property drafts.
+status: published
+category: Enterprise Applications
+stack:
+  - php
+  - laravel
+  - react
+  - typescript
+  - inertia-js
+  - postgresql
+featuredOrder: 1
+cover:
+  src: /media/domio/cover.webp
+  width: 1600
+  height: 1000
+  compactSrc: /media/domio/cover-768.webp
+  alt: Domio title beside the property wizard's property type and operation choices.
+  caption: Portfolio cover composed from the property wizard in an isolated Domio demo.
+socialImage:
+  src: /media/domio/social.png
+  alt: Domio, real estate CRM and property workflows, with the demo property wizard.
+media:
+  - src: /media/domio/property-wizard.webp
+    width: 767
+    height: 730
+    alt: Spanish-language property wizard with choices for property type and sale, rent, or short-term rent.
+    caption: Property type and operation choices in an isolated Domio demo.
+  - src: /media/domio/assistant-entry.webp
+    width: 1440
+    height: 960
+    alt: Domio assistant with a Spanish example request typed in the message field.
+    caption: A synthetic request in the isolated Domio demo. The request is unsent and no model response is shown.
+---
+
+## Product and business problem
+
+Real estate teams need to turn partial property information into usable records while keeping listing operations, geography, media, and follow-up connected. Domio provides a manual property wizard alongside an AI-assisted drafting workflow. An agent can help prepare and revise a draft. A person reviews and explicitly confirms it before the application creates a property record.
+
+## Engineering contributions
+
+Repository history supports describing Jorge Andrade's contributions to the property creation interface, the shared property creation action, geographic lookup, structured draft preparation and validation, tool execution, and revision handling.
+
+## Application architecture
+
+The application uses Laravel with React and TypeScript through Inertia.js. Laravel supplies property types, supported features, and wizard state to the React page. The wizard manages the form interaction and displays validation problems. The server owns permissions, domain validation, and persistence. The property creation action uses a database transaction, with follow-up work scheduled after the commit. The assistant's confirmation path uses the same creation action as the manual workflow.
+
+### Domain modeling and geographic data
+
+A property is scoped to its organization and can relate to operations, a location, an address, media, notes, and leads. Keeping operations and geographic details distinct lets the application validate and update them as parts of the same property workflow.
+
+The location catalog supplies country, state, city, and neighborhood choices. Selecting a different parent clears the dependent selections in the wizard. The code also supports geocoding and nullable latitude and longitude. The release documentation identifies PostgreSQL with PostGIS for the deployment target. In the draft workflow, a proposed location may require a selection or correction. The application verifies a selected candidate before it accepts the change.
+
+## Intelligent property management
+
+### Typed conversation and reviewable drafts
+
+The property capability converts a conversation turn into a structured proposal or revision. The CRM retains conversations, draft state, and tool execution separately from the property record. A reviewer can inspect and edit the draft, apply a conversational correction, or undo a revision. Version checks reject corrections based on a stale revision. The property is created only after a successful explicit confirmation and server-side authorization.
+
+### Agent architecture and tool contracts
+
+The inference layer handles the model request and returns structured output. The CRM orchestration layer decides how to apply that output. Registered tools expose input schemas and run authorization and validation at the application boundary. The property draft validator checks domain values, including supported property fields and operation units. Location selection is verified separately. The model's output is a proposal, with business rules and write authorization enforced by Laravel.
+
+### Voice implementation and release status
+
+The repository contains a voice transcription flow that feeds the same review, revision, and confirmation path as typed input. The release notes gate voice access to designated pilot organizations after live checks. Browser tests use provider fixtures. The case study has no evidence of broad production availability, model accuracy, or deployed worker failover.
+
+## Technical decisions and trade-offs
+
+- **Use one property creation action.** Both manual and assistant flows use the same transactional persistence path. This keeps property creation rules aligned while allowing the two interfaces to collect information differently.
+- **Validate model output at the domain boundary.** Structured tool schemas support predictable drafts. Server validation and authorization remain necessary because valid structure alone does not guarantee a valid or permitted property operation.
+- **Keep draft revisions explicit.** Expected revisions and undo support recoverable edits. Stale updates require a fresh review, and users still have to confirm a draft to create a record.
+- **Keep geography reviewable.** Cascading options and candidate verification reduce inconsistent location selections. Missing or ambiguous geography can require a person to resolve it instead of accepting an inferred address.
+
+## Roadmap and release verification
+
+The release handoff calls for live evaluation of the selected model on exact prices and ambiguous requests, deployed worker restart and failure-recovery tests, and resource measurements under combined transcription and inference load. These are release-verification tasks. Treat expansion beyond the documented pilot as future work pending evidence.
+
+## Engineering case studies
+
+[Reviewable property drafts in Domio](/writing/domio-agent-orchestration/)

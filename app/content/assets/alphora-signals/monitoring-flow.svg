@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 452" width="408" height="452" role="img" aria-labelledby="title description">
+  <title id="title">Alphora Signals monitoring flow</title>
+  <desc id="description">Scheduled work dispatches background checks or heartbeat sweeps. Results update monitor health and support reporting. Qualifying changes create signals and queue notifications.</desc>
+  <style>
+    .box { fill: #fff; stroke: #647188; }
+    .title, .detail { fill: #171923; text-anchor: middle; font-family: system-ui, sans-serif; }
+    .title { font-size: 19px; font-weight: 650; }
+    .detail { font-size: 15px; }
+    .edge { fill: none; stroke: #343ba5; stroke-width: 2; }
+  </style>
+  <rect width="408" height="452" rx="16" fill="#f0f2f7"/>
+  <g transform="translate(0 24)">
+    <rect x="20" y="0" width="368" height="86" rx="10" class="box"/>
+    <text x="204" y="30" class="title">Scheduled dispatch</text>
+    <text x="204" y="58" class="detail">Check cadence or heartbeat sweep</text>
+    <path d="M204 86v15m-5-5 5 5 5-5" class="edge"/>
+  </g>
+  <g transform="translate(0 130)">
+    <rect x="20" y="0" width="368" height="86" rx="10" class="box"/>
+    <text x="204" y="30" class="title">Background processing</text>
+    <text x="204" y="58" class="detail">Run checks or find overdue heartbeats</text>
+    <path d="M204 86v15m-5-5 5 5 5-5" class="edge"/>
+  </g>
+  <g transform="translate(0 236)">
+    <rect x="20" y="0" width="368" height="86" rx="10" class="box"/>
+    <text x="204" y="30" class="title">Recorded observations</text>
+    <text x="204" y="58" class="detail">Update monitor health and history</text>
+    <path d="M204 86v15m-5-5 5 5 5-5" class="edge"/>
+  </g>
+  <g transform="translate(0 342)">
+    <rect x="20" y="0" width="368" height="86" rx="10" class="box"/>
+    <text x="204" y="30" class="title">Product surfaces</text>
+    <text x="204" y="58" class="detail">Dashboard, reports, status, and alerts</text>
+    
+  </g>
+</svg>

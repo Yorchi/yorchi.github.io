@@ -1,0 +1,53 @@
+---
+slug: domio-agent-orchestration
+title: Reviewable property drafts in Domio
+summary: How Domio turns a conversation into a versioned property draft and keeps authorization and persistence in the CRM.
+status: published
+publishedAt: "2026-12-03"
+socialImage:
+  src: /media/domio/social.png
+  alt: Domio title beside the demo property wizard.
+tags:
+  - AI orchestration
+  - Domain modeling
+  - Laravel
+---
+
+## Context and constraints
+
+Domio is an organization-scoped real estate CRM. Users can start with incomplete property information and refine facts across several turns. A syntactically valid draft can still contain an unsupported operation, invalid units, or an ambiguous location. The same business rules must apply when a property comes from the manual wizard or the assistant.
+
+## Design decisions
+
+<figure>
+  <img
+    src="/media/domio/property-draft-flow.svg"
+    width="540"
+    height="450"
+    loading="lazy"
+    decoding="async"
+    alt="A conversation becomes a validated draft. A person reviews and confirms the draft before the CRM creates a property."
+  />
+  <figcaption>
+    The assistant prepares a draft and the CRM owns the write.
+  </figcaption>
+</figure>
+
+1. The inference layer turns a conversation turn into a structured proposal. Registered tools declare input schemas, and Laravel enforces authorization and domain validation at the application boundary.
+2. The CRM holds conversation state, draft revisions, and tool execution separately from the property record. It verifies proposed geography when the reviewer selects a candidate.
+3. A reviewer can edit, request a correction, or undo a revision. Version checks detect a stale revision and require a fresh review.
+4. Explicit confirmation goes through the same transactional creation action used by the manual wizard. Follow-up work is scheduled after the transaction commits.
+
+## Alternatives and trade-offs
+
+Writing directly from the assistant would remove a review step, but would let ambiguous model output reach operational records sooner. A separate assistant persistence pipeline would make the two interfaces easier to evolve independently and create another place for property rules to drift. A shared action centralizes those rules and requires both interfaces to supply the same domain inputs. Revision tracking supports undo and stale-write detection at the cost of coordinating additional state.
+
+## Security considerations
+
+Organization scope and server-side authorization apply at the write boundary. Structured input can constrain shape, while domain checks decide whether the values are permitted. The location selection and final confirmation are user decisions with server verification. The public diagram contains only logical components and omits records, prompts, credentials, and infrastructure identifiers.
+
+## Lessons learned and release scope
+
+Treat the draft as its own application state. That makes model suggestions, edits, and the final business action separately reviewable. The codebase includes voice transcription feeding the same review path, and the release notes set pilot gates. Fixture-based browser tests do not establish live model accuracy, broad availability, or worker failover behavior.
+
+[Domio product case study](/projects/domio/)

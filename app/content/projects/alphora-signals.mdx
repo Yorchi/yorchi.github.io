@@ -1,0 +1,97 @@
+---
+slug: alphora-signals
+title: Alphora Signals
+summary: A monitoring SaaS for websites, APIs, DNS records, and scheduled jobs, with incident alerts and public status pages.
+status: published
+category: SaaS
+stack:
+  - php
+  - laravel
+  - react
+  - typescript
+  - inertia-js
+featuredOrder: 0
+cover:
+  src: /media/alphora-signals/cover.webp
+  width: 1600
+  height: 1000
+  compactSrc: /media/alphora-signals/cover-768.webp
+  alt: Alphora Signals title beside the monitoring dashboard in the public sample-data demo.
+  caption: Portfolio cover composed from the public demo dashboard with sample data.
+socialImage:
+  src: /media/alphora-signals/social.png
+  alt: Alphora Signals, service monitoring and incident alerts, with a sample dashboard.
+media:
+  - src: /media/alphora-signals/monitoring-dashboard.webp
+    width: 1280
+    height: 630
+    alt: Demo monitoring overview with critical, warning, healthy, and pending states and a list of monitors needing attention.
+    caption: Monitoring overview from the public Alphora Signals demo. The monitors and counts are sample data.
+  - src: /media/alphora-signals/sample-alert.webp
+    width: 1200
+    height: 992
+    alt: Example Alphora Signals email showing a critical alert for a demo storefront.
+    caption: Example incident email shown in the public demo for a sample storefront.
+links:
+  - label: Alphora Signals
+    url: https://alphorasignals.com/
+architecture:
+  diagram:
+    src: /media/alphora-signals/monitoring-flow.svg
+    width: 408
+    height: 452
+    alt: A four-step flow from scheduling through background checks and result recording to reporting and alerts.
+  explanation: Scheduled work runs checks or looks for overdue heartbeats. Results update current monitor health and contribute observations for reporting. Qualifying changes can create a signal and queue notifications.
+---
+
+## Product and business problem
+
+Alphora Signals gives teams a way to detect availability and expiry problems without manually checking each service or waiting for a customer report. An HTTP outage, an unexpected DNS change, and a job that stopped reporting are different failures. The product puts their signals in one dashboard and gives teams a separate public surface for communicating service status. [Alphora Signals product overview](https://alphorasignals.com/)
+
+## Implemented capabilities
+
+The product documents website uptime and API checks, DNS monitoring, cron and heartbeat monitoring, and certificate and domain expiry checks. Teams can review monitor health and check history, receive alerts by email, Telegram, or webhook, and use public status pages with maintenance windows. [Product capabilities and integrations](https://alphorasignals.com/)
+
+The product repository also documents a read-only MCP connection for eligible beta accounts. That connection lets a supported client read monitoring summaries from projects the account owns. It is separate from the proposed feature that would monitor an external MCP server.
+
+## Engineering responsibilities
+
+Repository history supports describing Jorge Andrade's contributions to scheduled dispatch, website check jobs, and the code that records observations and reconciles monitor state. It also records a contribution to the MCP user guide.
+
+## Monitoring architecture and background processing
+
+The dependency manifests identify PHP and Laravel on the backend, with Inertia.js, React, and TypeScript for the web application. The Laravel scheduler dispatches the monitoring jobs, and the repository documents Horizon workers for background execution. The diagram describes the logical flow. It contains no deployment topology or live identifiers.
+
+Website and API checks run on a shorter cadence than certificate, domain expiry, and DNS checks. Heartbeat monitoring handles a different input. A job reports when it runs, and a background sweep looks for heartbeats that are overdue after the grace period. The result writer records check observations and updates current health. Alert delivery follows detection and runs asynchronously, so detection time and delivery time can differ.
+
+### Result and signal lifecycle
+
+<figure>
+  <img
+    src="/media/alphora-signals/signal-flow.svg"
+    width="408"
+    height="346"
+    loading="lazy"
+    decoding="async"
+    alt="Three-step flow showing how a recorded check can lead to a signal and queued alerts."
+  />
+  <figcaption>
+    Logical signal flow for a qualifying incident or recovery.
+  </figcaption>
+</figure>
+
+A check records an observation. A qualifying change can open or resolve an incident signal. Notifications are queued for the configured delivery channels. A dashboard or status page gives people a way to inspect health separately from alert delivery.
+
+## Reliability and product decisions
+
+- **Use observations for availability.** Reporting uses coverage from primary checks. Periods without usable observations remain unknown, and expiry warnings are separate from uptime. This avoids treating a gap in monitoring as evidence of availability.
+- **Preserve result consistency.** The result writer updates monitor state within a transaction. A heartbeat sweep rechecks for a recent ping when applying an overdue result so a ping received in the meantime can prevent a stale result from taking effect.
+- **Separate detection from delivery.** Queuing monitoring and notifications supports different processing paths. The trade-off is that a scheduled check and a queued alert have separate timing and failure modes. The public documentation describes check cadence and makes clear that alert delivery can vary. [Monitoring and alert behavior](https://alphorasignals.com/)
+
+## Planned AI monitoring
+
+The approved planning direction starts with an **MCP Server Monitor**, using hybrid execution and deterministic evaluation. Its purpose is to check the behavior of external MCP services rather than infer health from HTTP reachability alone. The plan describes a proposed module. Release, availability, and outcomes have yet to be established for this case study.
+
+## Engineering case studies
+
+[Read-only MCP integration](/writing/alphora-signals-mcp-integration/) · [Monitoring execution and the proposed deterministic MCP monitor](/writing/alphora-signals-monitoring-execution/)
