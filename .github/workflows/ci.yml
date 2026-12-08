@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the current main revision to GitHub Pages after validation
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +25,28 @@ jobs:
     outputs:
       pages_artifact: ${{ steps.pages_artifact.outputs.artifact_id }}
     steps:
+      - name: Evaluate Pages release gate
+        id: release
+        env:
+          MANUAL_DEPLOY: ${{ inputs.deploy == true }}
+          AUTO_DEPLOY: ${{ vars.PAGES_DEPLOY_ENABLED == 'true' }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REPOSITORY,,}" != "yorchi/yorchi.github.io" || "$GITHUB_REF" != "refs/heads/main" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$MANUAL_DEPLOY" == "true" ]]; then
+              echo "::error::Manual Pages deployments must run on main in Yorchi/yorchi.github.io."
+              exit 1
+            fi
+            echo "Pages upload disabled outside the production repository and main branch."
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$MANUAL_DEPLOY" == "true" ]] ||
+               [[ "$GITHUB_EVENT_NAME" == "push" && "$AUTO_DEPLOY" == "true" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Pages will publish after validation and environment approval."
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            echo "Automatic Pages upload disabled. Set the repository Actions variable PAGES_DEPLOY_ENABLED=true to enable it."
+          else
+            echo "Validation only. Select the deploy input when starting a manual release."
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -43,11 +70,7 @@ jobs:
           PORTFOLIO_STATIC_DIR: build/pages
       - name: Upload validated Pages artifact
         id: pages_artifact
-        if: >-
-          github.repository == 'Yorchi/yorchi.github.io' &&
-          github.ref == 'refs/heads/main' &&
-          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-          vars.PAGES_DEPLOY_ENABLED == 'true'
+        if: steps.release.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: build/pages
